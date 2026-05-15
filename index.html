@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    <title>uni10 - Premium Streetwear & Lifestyle</title>
+    <meta
+      name="description"
+      content="Discover exclusive streetwear and lifestyle products at uni10. Shop premium quality apparel, accessories, and more."
+    />
+    <meta name="author" content="uni10" />
+
+    <!-- Performance: Resource Hints -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- PWA -->
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="uni10" />
+    <link rel="manifest" href="/manifest.json?v=8" />
+
+    <!-- Favicons (use PWA icons for browser tab icon as well) -->
+    <!-- Main favicon for most browsers -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=9" />
+    <!-- High-res icon (some browsers pick this) -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=9" />
+    <!-- Fallback / shortcut icon -->
+    <link rel="shortcut icon" href="/icon-192.png?v=9" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=9" />
+
+    <!-- Preload critical images -->
+    <link rel="preload" as="image" href="/uni10-logo.png" fetchpriority="high" />
+    <!-- Preload LCP hero image (local asset) -->
+    <link rel="preload" as="image" href="/hoddies.jpeg" fetchpriority="high" />
+
+    <!-- Critical CSS inline for faster LCP -->
+    <style>
+      :root {
+        --background: 0 0% 100%;
+        --foreground: 220 10% 3%;
+        --primary: 210 20% 25%;
+        --primary-foreground: 210 20% 98%;
+        --radius: 0.5rem;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html, body {
+        height: 100%;
+        min-height: 100vh;
+      }
+      body {
+        background: hsl(var(--background));
+        color: hsl(var(--foreground));
+        font-family: Inter, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      #root {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      button {
+        cursor: pointer;
+        font-family: inherit;
+      }
+    </style>
+
+    <!-- Fonts with non-blocking preload -->
+    <link rel="preload" as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript>
+      <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    </noscript>
+
+    <!-- Social -->
+    <meta property="og:title" content="uni10 - Premium Streetwear & Lifestyle" />
+    <meta property="og:description" content="Discover exclusive streetwear and lifestyle products at uni10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/uni10-logo.png?v=8" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@uni10" />
+    <meta name="twitter:image" content="/uni10-logo.png?v=8" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <link rel="modulepreload" href="/src/main.tsx" />
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('/sw.js?v=7')
+            .then(() => {})
+            .catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

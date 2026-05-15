@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Logout Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button { padding: 8px 16px; margin: 5px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #f0f0f0; }
+        .danger { background-color: #ffebee; color: #d32f2f; border-color: #d32f2f; }
+        .danger:hover { background-color: #f8bbd9; }
+    </style>
+</head>
+<body>
+    <h1>Admin Logout Test</h1>
+    
+    <div class="test-section">
+        <h2>Current Token Status</h2>
+        <div id="token-status">Checking...</div>
+        <button onclick="checkToken()">Check Token</button>
+        <button onclick="clearToken()">Clear Token</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Scenarios</h2>
+        <p><strong>Scenario 1:</strong> Admin logs in → Admin logs out → Simran logs in</p>
+        <ol>
+            <li>Go to <a href="/admin/login" target="_blank">/admin/login</a> and login as admin</li>
+            <li>Click the "Logout Admin" button in the sidebar</li>
+            <li>Go to <a href="/auth" target="_blank">/auth</a> and login as Simran</li>
+            <li>Check if Simran's data shows correctly in dashboard</li>
+        </ol>
+        
+        <p><strong>Scenario 2:</strong> Simran logs in → Simran logs out → Admin logs in</p>
+        <ol>
+            <li>Go to <a href="/auth" target="_blank">/auth</a> and login as Simran</li>
+            <li>Logout from dashboard</li>
+            <li>Go to <a href="/admin/login" target="_blank">/admin/login</a> and login as admin</li>
+            <li>Check if admin data shows correctly</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>Manual Token Check</h2>
+        <textarea id="manual-token" placeholder="Paste token here to decode..." style="width: 100%; height: 100px;"></textarea>
+        <br>
+        <button onclick="decodeToken()">Decode Token</button>
+        <div id="decode-result"></div>
+    </div>
+    
+    <script>
+        function parseJwt(token) {
+            try {
+                const parts = token.split('.');
+                if (parts.length !== 3) return null;
+                
+                const payload = parts[1];
+                const json = JSON.parse(
+                    decodeURIComponent(
+                        atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
+                            .split('')
+                            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                            .join('')
+                    )
+                );
+                return json;
+            } catch (e) {
+                return null;
+            }
+        }
+        
+        function checkToken() {
+            const token = localStorage.getItem('token');
+            const statusDiv = document.getElementById('token-status');
+            
+            if (!token) {
+                statusDiv.innerHTML = '<div class="info">No token found in localStorage</div>';
+                return;
+            }
+            
+            const payload = parseJwt(token);
+            if (!payload) {
+                statusDiv.innerHTML = '<div class="error">Invalid token format</div>';
+                return;
+            }
+            
+            const expired = payload.exp && payload.exp * 1000 < Date.now();
+            const userId = payload.id || payload._id || payload.sub;
+            
+            statusDiv.innerHTML = `
+                <div class="${expired ? 'error' : 'success'}">
+                    Token Status: ${expired ? 'EXPIRED' : 'VALID'}
+                </div>
+                <div><strong>User ID:</strong> ${userId || 'NOT FOUND'}</div>
+                <div><strong>Role:</strong> ${payload.role || 'NOT FOUND'}</div>
+                <div><strong>Expires:</strong> ${payload.exp ? new Date(payload.exp * 1000).toLocaleString() : 'NOT FOUND'}</div>
+                <div><strong>Token Preview:</strong> ${token.substring(0, 50)}...</div>
+            `;
+        }
+        
+        function clearToken() {
+            localStorage.removeItem('token');
+            sessionStorage.clear();
+            checkToken();
+        }
+        
+        function decodeToken() {
+            const token = document.getElementById('manual-token').value.trim();
+            const resultDiv = document.getElementById('decode-result');
+            
+            if (!token) {
+                resultDiv.innerHTML = '<div class="error">Please paste a token</div>';
+                return;
+            }
+            
+            const payload = parseJwt(token);
+            if (!payload) {
+                resultDiv.innerHTML = '<div class="error">Failed to decode token</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = `
+                <div class="success">Token decoded successfully!</div>
+                <pre>${JSON.stringify(payload, null, 2)}</pre>
+            `;
+        }
+        
+        // Auto-check on load
+        window.onload = checkToken;
+    </script>
+</body>
+</html>
